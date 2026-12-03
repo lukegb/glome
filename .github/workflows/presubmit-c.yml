@@ -6,34 +6,44 @@ on:
     branches: ['main']
   workflow_dispatch: {}
 
+permissions: {}
+
 jobs:
   clang-format:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      with:
+        persist-credentials: false
     - name: clang-format
       run: |
         find . '(' -name '*.c' -or -name '*.h' ')' -print0 | \
           xargs -0 --verbose -- clang-format --Werror --dry-run
   test-linux:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     strategy:
       matrix:
         container:
         - 'debian:stable'
         - 'debian:testing'
-        - 'alpine:latest'
+        - 'alpine:3'
         - null
     container: ${{ matrix.container }}
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      with:
+        persist-credentials: false
     - name: install Debian dependencies
       if: ${{ startsWith(matrix.container, 'debian:') }}
       run: ./kokoro/rodete/fetch_dependencies.sh
     - name: install Alpine dependencies
-      if: ${{ matrix.container == 'alpine:latest' }}
+      if: ${{ startsWith(matrix.container, 'alpine:') }}
       run: ./kokoro/alpine/fetch_dependencies.sh
-    - uses: cachix/install-nix-action@v17
+    - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877  # v32.1.0
       if: ${{ matrix.container == null }}
       with:
         nix_path: nixpkgs=channel:nixos-unstable
@@ -72,11 +82,15 @@ jobs:
         test -x build/out/usr/local/bin/glome
   test-macos:
     runs-on: macos-latest
+    permissions:
+      contents: read
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      with:
+        persist-credentials: false
     - name: Set up Python
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
       with:
         python-version: '3.x'
     - name: Install dependencies
